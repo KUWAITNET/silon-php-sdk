@@ -20,8 +20,10 @@ final class Otp extends Resource
      * List the tenant's active OTP purposes (`GET /api/v1/otp/purposes/`).
      *
      * Each entry carries `name` (what `send()` accepts as `purpose`),
-     * `channel` (`whatsapp` / `sms` / `email`), `description`, `code_length`,
-     * and `ttl_seconds`. Requires a server with the purposes endpoint
+     * `channel` (the primary `whatsapp` / `sms` / `email`), `channels` (every
+     * channel one code is delivered over — more than one means it arrives by
+     * each, and `send()` must carry a recipient each accepts), `description`,
+     * `code_length`, and `ttl_seconds`. Requires a server with the purposes endpoint
      * (Silon ≥ 1.1.14 on-prem); older servers raise
      * {@see \Silon\Exception\NotFoundException}.
      *
@@ -38,8 +40,11 @@ final class Otp extends Resource
     /**
      * Dispatch a one-time password (`POST /api/v1/otp/send/`).
      *
-     * `to` must contain exactly one of `client_id` / `phone_number` / `email`.
-     * The delivery channel is decided by the configured `purpose`. An
+     * `to` must contain at least one of `client_id` / `phone_number` / `email`.
+     * The delivery channel is decided by the configured `purpose`, which may
+     * deliver one code over several channels — then pass an address each
+     * accepts and read `channels` on the result for what went out. It stays a
+     * single code and a single `otp_id` to verify. An
      * `Idempotency-Key` header is always sent (auto-generated UUIDv4 when
      * `idempotency_key` is not given).
      *

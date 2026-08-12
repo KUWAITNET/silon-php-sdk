@@ -12,7 +12,7 @@ final class OtpTest extends TestCase
     private const SEND = '/api/v1/otp/send/';
     private const VERIFY = '/api/v1/otp/verify/';
 
-    private const SEND_RESPONSE = ['otp_id' => 'otp-1', 'expires_at' => '2026-07-02T12:05:00Z', 'channel' => 'sms', 'task_ids' => ['t1']];
+    private const SEND_RESPONSE = ['otp_id' => 'otp-1', 'expires_at' => '2026-07-02T12:05:00Z', 'channel' => 'sms', 'channels' => ['sms'], 'task_ids' => ['t1']];
 
     public function testSend(): void
     {
@@ -21,22 +21,47 @@ final class OtpTest extends TestCase
         $result = $this->makeClient($http)->otp->send(['purpose' => 'login', 'to' => ['phone_number' => '+96512345678']]);
         $this->assertSame('otp-1', $result->otp_id);
         $this->assertSame('sms', $result->channel);
+        $this->assertSame(['sms'], $result->channels);
         $this->assertInstanceOf(\DateTimeImmutable::class, $result->expires_at);
         $this->assertEquals(['purpose' => 'login', 'to' => ['phone_number' => '+96512345678']], $this->body($http->last()));
         $this->assertNotSame('', $http->last()->getHeaderLine('Idempotency-Key'));
+    }
+
+    public function testSendMultiChannelReturnsOneOtpIdForEveryCopy(): void
+    {
+        $http = new MockHttpClient();
+        $http->pushJson(202, ['otp_id' => 'otp-1', 'expires_at' => '2026-07-02T12:05:00Z', 'channel' => 'email', 'channels' => ['email', 'whatsapp'], 'task_ids' => ['t1', 't2']]);
+        $to = ['email' => 'a@b.c', 'phone_number' => '+96512345678'];
+        $result = $this->makeClient($http)->otp->send(['purpose' => 'login', 'to' => $to]);
+        // One code, one id to verify — the fan-out is a delivery detail.
+        $this->assertSame('otp-1', $result->otp_id);
+        $this->assertSame('email', $result->channel);
+        $this->assertSame(['email', 'whatsapp'], $result->channels);
+        $this->assertEquals(['purpose' => 'login', 'to' => $to], $this->body($http->last()));
+    }
+
+    public function testSendChannelsDefaultsToEmptyOnOlderServers(): void
+    {
+        $http = new MockHttpClient();
+        $http->pushJson(202, ['otp_id' => 'otp-1', 'expires_at' => '2026-07-02T12:05:00Z', 'channel' => 'sms']);
+        $result = $this->makeClient($http)->otp->send(['purpose' => 'login', 'to' => ['phone_number' => '+96512345678']]);
+        $this->assertSame([], $result->channels);
+        $this->assertSame('sms', $result->channel);
     }
 
     public function testPurposesListsActiveConfigurations(): void
     {
         $http = new MockHttpClient();
         $http->pushJson(200, ['results' => [
-            ['name' => 'login', 'channel' => 'sms', 'description' => '', 'code_length' => 6, 'ttl_seconds' => 300],
-            ['name' => 'verify-wa', 'channel' => 'whatsapp', 'description' => 'Operator OTP', 'code_length' => 6, 'ttl_seconds' => 300],
+            ['name' => 'login', 'channel' => 'sms', 'channels' => ['sms'], 'description' => '', 'code_length' => 6, 'ttl_seconds' => 300],
+            ['name' => 'verify-wa', 'channel' => 'whatsapp', 'channels' => ['whatsapp', 'email'], 'description' => 'Operator OTP', 'code_length' => 6, 'ttl_seconds' => 300],
         ]]);
         $purposes = $this->makeClient($http)->otp->purposes();
         $this->assertCount(2, $purposes);
         $this->assertSame('login', $purposes[0]['name']);
         $this->assertSame('whatsapp', $purposes[1]['channel']);
+        // A purpose can deliver one code over several channels.
+        $this->assertSame(['whatsapp', 'email'], $purposes[1]['channels']);
         $this->assertStringContainsString('/api/v1/otp/purposes/', $http->last()->url);
     }
 
