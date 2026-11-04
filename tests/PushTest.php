@@ -90,4 +90,82 @@ final class PushTest extends TestCase
         $this->assertNotEmpty($deprecations);
         $this->assertSame('widget', $result->slug);
     }
+
+    private const ACTIONS = [['id' => 'track', 'title' => 'Track', 'url' => 'myapp://orders/1']];
+
+    public function testSendPushImageAndButtons(): void
+    {
+        $http = new MockHttpClient();
+        $http->pushJson(202, ['id' => 'msg_1', 'object' => 'message', 'channel' => 'push', 'status' => 'queued']);
+        $this->makeClient($http)->messages->send([
+            'channel' => 'push',
+            'to' => ['client_id' => 'c1'],
+            'content' => ['body' => 'Shipped'],
+            'image_url' => 'https://cdn.example.com/p.jpg',
+            'actions' => self::ACTIONS,
+            'ios_category' => 'ORDER',
+        ]);
+        $body = $this->body($http->last());
+        $this->assertSame('/api/v1/messages/', $this->path($http->last()));
+        $this->assertSame('https://cdn.example.com/p.jpg', $body['image_url']);
+        $this->assertSame(self::ACTIONS, $body['actions']);
+        $this->assertSame('ORDER', $body['ios_category']);
+    }
+
+    public function testSendPushExtrasOmittedByDefault(): void
+    {
+        $http = new MockHttpClient();
+        $http->pushJson(202, ['id' => 'msg_1', 'object' => 'message', 'channel' => 'push', 'status' => 'queued']);
+        $this->makeClient($http)->messages->send([
+            'channel' => 'push',
+            'to' => ['client_id' => 'c1'],
+            'content' => ['body' => 'x'],
+            'image_url' => null,
+            'actions' => null,
+            'ios_category' => null,
+        ]);
+        $body = $this->body($http->last());
+        foreach (['image_url', 'actions', 'ios_category'] as $key) {
+            $this->assertArrayNotHasKey($key, $body);
+        }
+    }
+
+    public function testBroadcastPushImageAndButtons(): void
+    {
+        $http = new MockHttpClient();
+        $http->pushJson(202, [
+            'id' => 'b_1', 'object' => 'broadcast', 'channel' => 'push', 'status' => 'queued',
+            'target_count' => 1, 'skipped_count' => 0, 'skipped' => [],
+        ]);
+        $this->makeClient($http)->broadcasts->create([
+            'channel' => 'push',
+            'audience' => ['type' => 'client_group', 'slug' => 'vip'],
+            'content' => ['body' => 'x'],
+            'image_url' => 'https://cdn.example.com/p.jpg',
+            'actions' => self::ACTIONS,
+        ]);
+        $body = $this->body($http->last());
+        $this->assertSame('/api/v1/broadcasts/', $this->path($http->last()));
+        $this->assertSame('https://cdn.example.com/p.jpg', $body['image_url']);
+        $this->assertSame(self::ACTIONS, $body['actions']);
+        $this->assertArrayNotHasKey('ios_category', $body);
+    }
+
+    public function testBroadcastPushExtrasOmittedByDefault(): void
+    {
+        $http = new MockHttpClient();
+        $http->pushJson(202, [
+            'id' => 'b_1', 'object' => 'broadcast', 'channel' => 'web_push', 'status' => 'queued',
+            'target_count' => 1, 'skipped_count' => 0, 'skipped' => [],
+        ]);
+        $this->makeClient($http)->broadcasts->create([
+            'channel' => 'web_push',
+            'audience' => ['type' => 'client_group', 'slug' => 'vip'],
+            'content' => ['body' => 'x'],
+        ]);
+        $body = $this->body($http->last());
+        foreach (['image_url', 'actions', 'ios_category'] as $key) {
+            $this->assertArrayNotHasKey($key, $body);
+        }
+    }
 }

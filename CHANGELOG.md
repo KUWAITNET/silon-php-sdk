@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `messages->send()` and `broadcasts->create()` document the push / web push
+  extras `image_url`, `actions` (up to 3 `{id?, title, url?}` buttons) and
+  `ios_category` (push only). They pass straight through to the request body
+  and are omitted when null; `sendBatch()` does not take them.
 - Default retry budget raised from 2 retries to **6**, and the per-attempt
   backoff cap from 8s to 30s — about 31s of total coverage
   (0.5+1+2+4+8+16 seconds). A Silon install can be a single host, so an

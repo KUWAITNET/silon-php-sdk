@@ -35,7 +35,11 @@ final class Broadcasts extends Resource
      * @param array<string,mixed> $params channel (required), audience (required),
      *   plus optional content, template, provider, sender, application,
      *   widget_key, priority, ttl, whatsapp, whatsapp_template, send_at,
-     *   idempotency_key, extra_body.
+     *   category, image_url, actions, ios_category, idempotency_key,
+     *   extra_body. Push / web push extras: `image_url` (an `https://` image
+     *   shown in the notification), `actions` (up to 3 buttons, a list of
+     *   `['id' => ..., 'title' => ..., 'url' => ...]`, passed through as-is)
+     *   and `ios_category` (push only). Each is omitted when null.
      */
     public function create(array $params): BroadcastAccepted
     {
