@@ -60,7 +60,7 @@ final class Util
      *
      * Reads the standard `Retry-After` header (delta-seconds or an HTTP-date)
      * and falls back to the IETF-draft `RateLimit-Reset` header, which Silon
-     * sends as a Unix epoch on throttled endpoints. Returns `null` when
+     * sends as delta-seconds on throttled endpoints. Returns `null` when
      * neither is present or parseable.
      */
     public static function parseRetryAfter(Response $response, ?float $now = null): ?float
@@ -82,7 +82,8 @@ final class Util
 
         $reset = $response->getHeaderLine('RateLimit-Reset');
         if ($reset !== '' && is_numeric($reset)) {
-            return max(0.0, (float) $reset - $now);
+            $seconds = (float) $reset;
+            return max(0.0, $seconds >= 1e9 ? $seconds - $now : $seconds);
         }
 
         return null;

@@ -153,6 +153,16 @@ final class ErrorsTest extends TestCase
         }
     }
 
+    public function testRateLimitResetHeader(): void
+    {
+        try {
+            $this->failing(429, [], ['RateLimit-Reset' => '17'])->profile->retrieve();
+            $this->fail('expected RateLimitException');
+        } catch (RateLimitException $err) {
+            $this->assertSame(17.0, $err->retryAfter);
+        }
+    }
+
     public function testRateLimitRetryAfterHeader(): void
     {
         try {

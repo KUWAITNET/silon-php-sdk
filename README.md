@@ -211,6 +211,8 @@ must carry the `suppressions:override` scope (else `403 missing-scope`).
 
 ## CRM: clients and groups
 
+Use `$client->clients->getConsent` and `$client->clients->recordConsent` to read effective consents and record grants or withdrawals.
+
 ```php
 $client->clients->create([
     'client_id' => 'cust_001',
@@ -302,6 +304,16 @@ $page = $client->events->list(['type' => 'message.delivered', 'limit' => 50]);
 foreach ($page as $event) { /* this page only */ }
 foreach ($page->autoPaging() as $event) { /* every page, fetched lazily */ }
 ```
+
+## OTP and rate limits
+
+For Android SMS Retriever, include the 11-character app signature hash
+(`app_hash` on the wire) when sending an OTP. If the purpose enables
+`return_code`, treat the returned `code` as a secret string. Preserve leading
+zeros and avoid logging it. Idempotent replays omit the code.
+
+Silon sends `RateLimit-Reset` in seconds until reset. The SDK gives
+`Retry-After` precedence when both headers are present.
 
 ## Errors
 

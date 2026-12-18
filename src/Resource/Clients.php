@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Silon\Resource;
 
 use Silon\CursorPage;
+use Silon\Model\ClientConsent;
 use Silon\Model\ClientProfile;
 use Silon\Util;
 
@@ -40,6 +41,20 @@ final class Clients extends Resource
         $data = $this->client->post(self::PATH, ['json' => Util::dropNull($params)]);
 
         return new ClientProfile($data);
+    }
+
+    /** @return list<ClientConsent> */
+    public function getConsent(string $clientId): array
+    {
+        $rows = $this->client->get(self::PATH . rawurlencode($clientId) . '/consent/');
+        return array_map(static fn(array $row) => new ClientConsent($row), $rows);
+    }
+
+    /** @return list<ClientConsent> */
+    public function recordConsent(string $clientId, array $params): array
+    {
+        $rows = $this->client->post(self::PATH . rawurlencode($clientId) . '/consent/', ['json' => Util::dropNull($params)]);
+        return array_map(static fn(array $row) => new ClientConsent($row), $rows);
     }
 
     public function retrieve(string $clientId): ClientProfile

@@ -19,7 +19,7 @@ use DateTimeImmutable;
  *   conversation itself, as `$client->conversations->retrieve()` returns it.
  *
  * A flattened union of all of those, so every field is optional; branch on the
- * parent envelope's `type`. `id` is a string on every type.
+ * parent envelope's `type`. `id` is a string when present.
  */
 final class EventData extends Model
 {
@@ -81,6 +81,35 @@ final class EventData extends Model
     /** `conversation.assigned` — the operator it was assigned to before. */
     public ?int $previous_assignee_id = null;
 
+    public ?string $amount = null;
+    public ?string $tax_amount = null;
+    public ?string $total = null;
+    public ?string $tax_rate = null;
+    public ?string $currency = null;
+    public ?string $description = null;
+    public ?string $url = null;
+    public ?string $customer_name = null;
+    public ?string $customer_email = null;
+    public ?string $customer_phone = null;
+    public ?DateTimeImmutable $expires_at = null;
+    public ?DateTimeImmutable $paid_at = null;
+    public ?DateTimeImmutable $cancelled_at = null;
+    public ?DateTimeImmutable $send_at = null;
+    public ?DateTimeImmutable $canceled_at = null;
+    public ?string $application = null;
+    public ?string $platform = null;
+    public ?string $token_suffix = null;
+    public ?bool $active = null;
+    public ?string $method = null;
+    public ?int $membership_id = null;
+    public ?string $role = null;
+    public ?int $key_id = null;
+    public ?int $account_id = null;
+    public ?string $object_type = null;
+    public ?string $object_id = null;
+    public ?string $action = null;
+    public ?array $fields = null;
+
     protected static function schema(): array
     {
         return [
@@ -119,6 +148,34 @@ final class EventData extends Model
             'previous_status' => 'string',
             'reason' => 'string',
             'previous_assignee_id' => 'int',
+            'amount' => 'string',
+            'tax_amount' => 'string',
+            'total' => 'string',
+            'tax_rate' => 'string',
+            'currency' => 'string',
+            'description' => 'string',
+            'url' => 'string',
+            'customer_name' => 'string',
+            'customer_email' => 'string',
+            'customer_phone' => 'string',
+            'expires_at' => 'datetime',
+            'paid_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'send_at' => 'datetime',
+            'canceled_at' => 'datetime',
+            'application' => 'string',
+            'platform' => 'string',
+            'token_suffix' => 'string',
+            'active' => 'bool',
+            'method' => 'string',
+            'membership_id' => 'int',
+            'role' => 'string',
+            'key_id' => 'int',
+            'account_id' => 'int',
+            'object_type' => 'string',
+            'object_id' => 'string',
+            'action' => 'string',
+            'fields' => 'mixed',
         ];
     }
 }

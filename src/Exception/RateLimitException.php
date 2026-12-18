@@ -9,7 +9,7 @@ use Silon\Http\Response;
 /**
  * 429 Too Many Requests — back off until {@see $retryAfter} seconds have
  * passed. The value is parsed from the `Retry-After` header (delta-seconds or
- * an HTTP-date), falling back to the IETF-draft `RateLimit-Reset` epoch;
+ * an HTTP-date), falling back to the IETF-draft `RateLimit-Reset` delta-seconds;
  * `null` when the server advertised neither.
  */
 class RateLimitException extends ApiStatusException

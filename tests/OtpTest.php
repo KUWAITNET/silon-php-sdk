@@ -30,14 +30,15 @@ final class OtpTest extends TestCase
     public function testSendMultiChannelReturnsOneOtpIdForEveryCopy(): void
     {
         $http = new MockHttpClient();
-        $http->pushJson(202, ['otp_id' => 'otp-1', 'expires_at' => '2026-07-02T12:05:00Z', 'channel' => 'email', 'channels' => ['email', 'whatsapp'], 'task_ids' => ['t1', 't2']]);
+        $http->pushJson(202, ['otp_id' => 'otp-1', 'expires_at' => '2026-07-02T12:05:00Z', 'channel' => 'email', 'channels' => ['email', 'whatsapp'], 'code' => '001234', 'task_ids' => ['t1', 't2']]);
         $to = ['email' => 'a@b.c', 'phone_number' => '+96512345678'];
-        $result = $this->makeClient($http)->otp->send(['purpose' => 'login', 'to' => $to]);
+        $result = $this->makeClient($http)->otp->send(['purpose' => 'login', 'to' => $to, 'app_hash' => 'AbCdEf123+/']);
         // One code, one id to verify — the fan-out is a delivery detail.
         $this->assertSame('otp-1', $result->otp_id);
+        $this->assertSame('001234', $result->code);
         $this->assertSame('email', $result->channel);
         $this->assertSame(['email', 'whatsapp'], $result->channels);
-        $this->assertEquals(['purpose' => 'login', 'to' => $to], $this->body($http->last()));
+        $this->assertEquals(['purpose' => 'login', 'to' => $to, 'app_hash' => 'AbCdEf123+/'], $this->body($http->last()));
     }
 
     public function testSendChannelsDefaultsToEmptyOnOlderServers(): void

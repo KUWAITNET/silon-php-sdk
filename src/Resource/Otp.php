@@ -49,12 +49,15 @@ final class Otp extends Resource
      * `idempotency_key` is not given).
      *
      * @param array<string,mixed> $params purpose (required), to (required),
-     *   idempotency_key (optional)
+     *   app_hash (optional), idempotency_key (optional)
      */
     public function send(array $params): OtpSendResult
     {
         $idempotencyKey = $params['idempotency_key'] ?? null;
         $body = ['purpose' => $params['purpose'], 'to' => $params['to']];
+        if (isset($params['app_hash'])) {
+            $body['app_hash'] = $params['app_hash'];
+        }
         $data = $this->client->post(self::SEND_PATH, [
             'json' => $body,
             'headers' => $this->idempotencyHeaders($idempotencyKey),

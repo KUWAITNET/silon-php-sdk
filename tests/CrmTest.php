@@ -26,6 +26,18 @@ final class CrmTest extends TestCase
         return ['results' => $results, 'next' => $next, 'previous' => null];
     }
 
+    public function testEffectiveConsent(): void
+    {
+        $http = new MockHttpClient();
+        $http->pushJson(200, [['purpose' => 'marketing']]);
+        $http->pushJson(200, []);
+        $clients = $this->makeClient($http)->clients;
+        $this->assertSame('marketing', $clients->getConsent('cust_001')[0]->purpose);
+        $params = ['purpose' => 'marketing', 'withdraw' => true];
+        $this->assertSame([], $clients->recordConsent('cust_001', $params));
+        $this->assertSame($params, $this->body($http->last()));
+    }
+
     public function testClientsListReturnsCursorPage(): void
     {
         $http = new MockHttpClient();

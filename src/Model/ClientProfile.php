@@ -15,6 +15,8 @@ final class ClientProfile extends Model
      */
     public string $client_id = '';
 
+    /** @var list<ClientConsent> */
+    public array $consents = [];
     public string $first_name = '';
     public string $last_name = '';
     public string $email = '';
@@ -28,6 +30,7 @@ final class ClientProfile extends Model
     {
         return [
             'client_id' => 'string',
+            'consents' => ClientConsent::class . '[]',
             'first_name' => 'string',
             'last_name' => 'string',
             'email' => 'string',

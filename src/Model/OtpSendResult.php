@@ -40,6 +40,9 @@ final class OtpSendResult extends Model
     /** @var list<string> */
     public array $task_ids = [];
 
+    /** Only returned for opted-in purposes on the initial send. Never log this code. */
+    public ?string $code = null;
+
     protected static function schema(): array
     {
         return [
@@ -49,6 +52,7 @@ final class OtpSendResult extends Model
             'channels' => 'mixed',
             'livemode' => 'bool',
             'task_ids' => 'mixed',
+            'code' => 'string',
         ];
     }
 }
